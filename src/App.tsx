@@ -6,6 +6,7 @@ import { TopicsView } from "./components/TopicsView";
 import { PhrasebookView } from "./components/PhrasebookView";
 import { ProgressView } from "./components/ProgressView";
 import { useLiveCafe } from "./hooks/useLiveCafe";
+import { useSpeechPlayback } from "./hooks/useSpeechPlayback";
 import { PRESET_TOPICS, VOICE_OPTIONS } from "./data/presets";
 import {
   loadCustomTopics,
@@ -101,7 +102,10 @@ export default function App() {
     onSessionFinished: handleSessionFinished,
   });
 
+  const speech = useSpeechPlayback(prefs.voiceName);
+
   const handleToggleVoice = () => {
+    speech.stop();
     if (cafe.isLive || cafe.connectionState === "connecting") {
       cafe.disconnect();
     } else {
@@ -234,14 +238,19 @@ export default function App() {
               elapsedSec={cafe.elapsedSec}
               activeAudioLevel={cafe.activeAudioLevel}
               messages={cafe.messages}
-              errorMessage={cafe.errorMessage}
+              errorMessage={cafe.errorMessage || speech.speechError}
               textReplyLoading={cafe.textReplyLoading}
-              onDismissError={() => cafe.setErrorMessage(null)}
+              speechLoadingKey={speech.loadingKey}
+              speechPlayingKey={speech.playingKey}
+              onDismissError={() => {
+                cafe.setErrorMessage(null);
+                speech.setSpeechError(null);
+              }}
               onConnect={() => void cafe.connect()}
               onDisconnect={cafe.disconnect}
               onToggleMute={cafe.toggleMute}
               onSendText={(txt) => void cafe.sendTextMessage(txt)}
-              onAskSlowly={(word) => void cafe.askToPronounceSlowly(word)}
+              onPlaySpeech={(req) => void speech.speak(req)}
               onCheckLatestTurn={() => void cafe.checkLatestTurn()}
               onResetConversation={cafe.resetConversation}
               onOpenTopics={() => setActiveTab("topics")}
@@ -255,10 +264,12 @@ export default function App() {
               isLive={cafe.isLive}
               notes={cafe.coachingNotes}
               loading={cafe.coachingLoading}
+              speechLoadingKey={speech.loadingKey}
+              speechPlayingKey={speech.playingKey}
               onChangeLevel={handleChangeLevel}
               onChangeEnglishMix={handleChangeEnglishMix}
               onChangeVoice={handleChangeVoice}
-              onAskSlowly={(word) => void cafe.askToPronounceSlowly(word)}
+              onPlaySpeech={(req) => void speech.speak(req)}
               onSavePhrase={handleSavePhrase}
             />
           </div>
@@ -277,6 +288,9 @@ export default function App() {
         {activeTab === "phrasebook" && (
           <PhrasebookView
             phrases={savedPhrases}
+            speechLoadingKey={speech.loadingKey}
+            speechPlayingKey={speech.playingKey}
+            onPlaySpeech={(req) => void speech.speak(req)}
             onAddPhrase={handleSavePhrase}
             onDeletePhrase={handleDeletePhrase}
             onPracticePhrase={handlePracticePhrase}

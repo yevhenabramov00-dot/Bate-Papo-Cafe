@@ -42,6 +42,7 @@ export const PRESET_TOPICS: CafeTopic[] = [
     subtitle: "Ordering, cooking & favorite dishes",
     category: "Culture",
     levelHint: "A2+ Warm-up",
+    image: "/src/assets/images/topic_food_1797704690649.jpg",
     prompt:
       "Have a delicious conversation about Brazilian coffee culture, pão de queijo, cooking at home, favorite comfort foods, and ordering naturally at a neighborhood padaria or café.",
     starterWords: ["um pingado", "pão de queijo quentinho", "dar água na boca", "temperar"],
@@ -52,6 +53,7 @@ export const PRESET_TOPICS: CafeTopic[] = [
     subtitle: "Music, cinema & social plans",
     category: "Culture",
     levelHint: "Solid B1",
+    image: "/src/assets/images/topic_culture_1797704691938.jpg",
     prompt:
       "Share recommendations for Brazilian music, shows, podcasts, movies, and relaxed weekend plans with friends. Encourage expressing opinions ('eu acho que', 'na minha opinião', 'curto muito').",
     starterWords: ["curtir", "maratonar uma série", "tô a fim de", "indicar"],

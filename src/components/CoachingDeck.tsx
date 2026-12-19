@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Bookmark, Check, Ear, Volume2 } from "lucide-react";
+import { Bookmark, Check, Ear, Loader2, Square, Volume2 } from "lucide-react";
 import type {
   CafeLevel,
   EnglishMix,
@@ -8,6 +8,7 @@ import type {
   VoiceOptionId,
 } from "../types/cafe";
 import { ENGLISH_MIX_OPTIONS, LEVEL_OPTIONS, VOICE_OPTIONS } from "../data/presets";
+import type { SpeechRequest } from "../hooks/useSpeechPlayback";
 
 interface CoachingDeckProps {
   level: CafeLevel;
@@ -16,10 +17,12 @@ interface CoachingDeckProps {
   isLive: boolean;
   notes: TurnCoachingNote[];
   loading: boolean;
+  speechLoadingKey: string | null;
+  speechPlayingKey: string | null;
   onChangeLevel: (level: CafeLevel) => void;
   onChangeEnglishMix: (mix: EnglishMix) => void;
   onChangeVoice: (voice: VoiceOptionId) => void;
-  onAskSlowly: (word: string) => void;
+  onPlaySpeech: (req: SpeechRequest) => void;
   onSavePhrase: (payload: {
     kind: SavedPhraseKind;
     pt: string;
@@ -36,10 +39,12 @@ export function CoachingDeck({
   isLive,
   notes,
   loading,
+  speechLoadingKey,
+  speechPlayingKey,
   onChangeLevel,
   onChangeEnglishMix,
   onChangeVoice,
-  onAskSlowly,
+  onPlaySpeech,
   onSavePhrase,
 }: CoachingDeckProps) {
   const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
@@ -263,14 +268,37 @@ export function CoachingDeck({
                             “{tip.example}”
                           </p>
                           <div className="mt-2.5 flex items-center gap-3">
-                            <button
-                              type="button"
-                              onClick={() => onAskSlowly(tip.word)}
-                              className="inline-flex items-center gap-1 text-xs font-medium text-verde hover:underline cursor-pointer"
-                            >
-                              <Volume2 className="h-3.5 w-3.5" />
-                              Hear slowly
-                            </button>
+                            {(() => {
+                              const playKey = `tip-slow-${activeNote.id}-${idx}`;
+                              const isLoading = speechLoadingKey === playKey;
+                              const isPlaying = speechPlayingKey === playKey;
+                              return (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    onPlaySpeech({ key: playKey, text: tip.word, slow: true })
+                                  }
+                                  className="inline-flex items-center gap-1 text-xs font-medium text-verde hover:underline cursor-pointer"
+                                >
+                                  {isLoading ? (
+                                    <>
+                                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                      Loading...
+                                    </>
+                                  ) : isPlaying ? (
+                                    <>
+                                      <Square className="h-3 w-3 fill-current" />
+                                      Stop
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Volume2 className="h-3.5 w-3.5" />
+                                      Hear slowly
+                                    </>
+                                  )}
+                                </button>
+                              );
+                            })()}
                             <button
                               type="button"
                               onClick={() =>
@@ -349,6 +377,41 @@ export function CoachingDeck({
                     <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
                       {activeNote.b1Upgrade.note}
                     </p>
+                    {(() => {
+                      const upgKey = `upg-play-${activeNote.id}`;
+                      const isLoading = speechLoadingKey === upgKey;
+                      const isPlaying = speechPlayingKey === upgKey;
+                      return (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onPlaySpeech({
+                              key: upgKey,
+                              text: activeNote.b1Upgrade!.natural,
+                              slow: true,
+                            })
+                          }
+                          className="mt-2.5 inline-flex items-center gap-1 text-xs font-medium text-verde hover:underline cursor-pointer"
+                        >
+                          {isLoading ? (
+                            <>
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              Loading...
+                            </>
+                          ) : isPlaying ? (
+                            <>
+                              <Square className="h-3 w-3 fill-current" />
+                              Stop
+                            </>
+                          ) : (
+                            <>
+                              <Volume2 className="h-3.5 w-3.5" />
+                              Listen
+                            </>
+                          )}
+                        </button>
+                      );
+                    })()}
                   </div>
                 </div>
               )}

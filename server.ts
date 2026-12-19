@@ -36,6 +36,17 @@ const liveAi = new GoogleGenAI({
   },
 });
 
+// Dedicated module-scope v1beta client for TTS (gemini-3.8-flash-lite-tts)
+const audioAi = new GoogleGenAI({
+  apiKey: process.env.GEMINI_API_KEY,
+  apiVersion: "v1beta",
+  httpOptions: {
+    headers: {
+      "User-Agent": "aistudio-build",
+    },
+  },
+});
+
 type CafeLevel = "a2_plus" | "bridge" | "b1";
 type EnglishMix = "more_en" | "balanced" | "mostly_pt";
 
@@ -338,6 +349,67 @@ app.post("/api/chat-turn", async (req, res) => {
     res.json({ reply });
   } catch (err) {
     console.error("chat-turn error:", err);
+    res.status(500).json({ error: getApiErrorMessage(err) });
+  }
+});
+
+// Real spoken Brazilian Portuguese pronunciation via Gemini 3.8 Flash Lite TTS
+app.post("/api/tts", async (req, res) => {
+  try {
+    if (!process.env.GEMINI_API_KEY) {
+      res.status(500).json({ error: "GEMINI_API_KEY is not configured in Settings > Secrets." });
+      return;
+    }
+
+    const { text = "", voiceName = "Zephyr", slow = false } = req.body ?? {};
+    const cleanText = String(text).trim().slice(0, 500);
+    if (!cleanText) {
+      res.status(400).json({ error: "Text is required to generate audio." });
+      return;
+    }
+
+    const selectedVoice = ALLOWED_VOICES.has(String(voiceName)) ? String(voiceName) : "Zephyr";
+
+    const interaction = await audioAi.interactions.create({
+      model: "gemini-3.8-flash-lite-tts",
+      input: [
+        {
+          type: "text",
+          text: cleanText,
+          annotations: [
+            {
+              type: "speech_metadata",
+              style: slow
+                ? "Warm, relaxed Brazilian Portuguese speaker pronouncing every syllable clearly and slightly slowly for a learner"
+                : "Warm, natural, friendly Brazilian Portuguese speaker chatting in a neighborhood café",
+            },
+          ],
+        },
+      ],
+      response_format: { type: "audio" },
+      generation_config: {
+        speech_config: [
+          {
+            language: "pt-BR",
+            voice: selectedVoice,
+          },
+        ],
+      },
+      store: false,
+    });
+
+    const audio = interaction.output_audio;
+    if (!audio?.data) {
+      res.status(502).json({ error: "No audio returned by speech model." });
+      return;
+    }
+
+    res.json({
+      audioBase64: audio.data,
+      mimeType: audio.mime_type || "audio/wav",
+    });
+  } catch (err) {
+    console.error("tts error:", err);
     res.status(500).json({ error: getApiErrorMessage(err) });
   }
 });

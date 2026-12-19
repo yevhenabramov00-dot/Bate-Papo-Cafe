@@ -662,19 +662,6 @@ export function useLiveCafe({ config, onSessionFinished }: UseLiveCafeOptions) {
     [appendOrUpdateMessage, requestPronunciationNote]
   );
 
-  // Ask Sofia to pronounce a word slowly during a live session
-  const askToPronounceSlowly = useCallback(
-    async (word: string) => {
-      const prompt = `Could you please pronounce "${word}" slowly and naturally in Brazilian Portuguese, and then use it in one short café sentence?`;
-      if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-        wsRef.current.send(JSON.stringify({ type: "text", text: prompt }));
-      } else {
-        await sendTextMessage(prompt, `Repeat slowly: "${word}"`);
-      }
-    },
-    [sendTextMessage]
-  );
-
   // Manual trigger if user wants fresh pronunciation note on their last turn
   const checkLatestTurn = useCallback(async () => {
     const lastUser = [...messagesRef.current].reverse().find((m) => m.role === "user");
@@ -721,7 +708,6 @@ export function useLiveCafe({ config, onSessionFinished }: UseLiveCafeOptions) {
     toggleMute,
     pushContextUpdate,
     sendTextMessage,
-    askToPronounceSlowly,
     checkLatestTurn,
     resetConversation,
   };

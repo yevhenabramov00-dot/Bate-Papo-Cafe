@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import {
   Bookmark,
   Check,
+  Loader2,
   MessageSquarePlus,
   Mic,
   MicOff,
   RotateCcw,
   Send,
+  Square,
   Volume2,
 } from "lucide-react";
 import type {
@@ -18,6 +20,8 @@ import type {
   SavedPhraseKind,
 } from "../types/cafe";
 import { CAFE_HOST_AVATAR, ENGLISH_MIX_OPTIONS, LEVEL_OPTIONS } from "../data/presets";
+import { splitIntoExpressions } from "../utils/sentences";
+import type { SpeechRequest } from "../hooks/useSpeechPlayback";
 
 interface CafeStageProps {
   topic: CafeTopic;
@@ -31,12 +35,14 @@ interface CafeStageProps {
   messages: ChatMessage[];
   errorMessage: string | null;
   textReplyLoading: boolean;
+  speechLoadingKey: string | null;
+  speechPlayingKey: string | null;
   onDismissError: () => void;
   onConnect: () => void;
   onDisconnect: () => void;
   onToggleMute: () => void;
   onSendText: (text: string) => void;
-  onAskSlowly: (text: string) => void;
+  onPlaySpeech: (req: SpeechRequest) => void;
   onCheckLatestTurn: () => void;
   onResetConversation: () => void;
   onOpenTopics: () => void;
@@ -67,12 +73,14 @@ export function CafeStage({
   messages,
   errorMessage,
   textReplyLoading,
+  speechLoadingKey,
+  speechPlayingKey,
   onDismissError,
   onConnect,
   onDisconnect,
   onToggleMute,
   onSendText,
-  onAskSlowly,
+  onPlaySpeech,
   onCheckLatestTurn,
   onResetConversation,
   onOpenTopics,
@@ -80,7 +88,7 @@ export function CafeStage({
 }: CafeStageProps) {
   const [draft, setDraft] = useState("");
   const [avatarFailed, setAvatarFailed] = useState(false);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
   const isLive = connectionState === "listening" || connectionState === "speaking";
@@ -107,16 +115,19 @@ export function CafeStage({
     onSendText(`Quero praticar a expressão "${word}". Pode me perguntar algo usando ela?`);
   };
 
-  const handleSaveReply = (msg: ChatMessage) => {
+  const handleSaveExpression = (key: string, expression: string) => {
     onQuickSave({
       kind: "vocab",
-      pt: msg.text.slice(0, 140),
+      pt: expression,
       en: "From café conversation",
-      guide: "Listen & repeat naturally",
+      guide: "Tap Listen to practice natural rhythm",
       note: `Saved from ${hostName}'s reply during "${topic.title}".`,
     });
-    setCopiedId(msg.id);
-    window.setTimeout(() => setCopiedId((prev) => (prev === msg.id ? null : prev)), 1500);
+    setSavedIds((prev) => {
+      const next = new Set(prev);
+      next.add(key);
+      return next;
+    });
   };
 
   const hasUserMessages = messages.some((m) => m.role === "user");
@@ -236,7 +247,7 @@ export function CafeStage({
               <span className="font-medium text-ink">{levelMeta.label}</span>, weaving in
               helpful English words as you warm up on{" "}
               <span className="font-medium text-ink">{topic.subtitle.toLowerCase()}</span>.
-              After each turn, you’ll see gentle pronunciation notes on the right.
+              Longer replies are split into short bubbles so you can play or save any single expression.
             </p>
 
             {/* Primary CTA */}
@@ -286,13 +297,32 @@ export function CafeStage({
           <div className="space-y-5">
             {messages.map((msg) => {
               const isUser = msg.role === "user";
+              if (isUser) {
+                return (
+                  <div key={msg.id} className="flex flex-col items-end">
+                    <div className="mb-1 flex items-center gap-2 px-1 text-xs text-ink-subtle">
+                      <span>You</span>
+                      {msg.streaming && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span>speaking...</span>
+                        </>
+                      )}
+                    </div>
+                    <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-verde px-4 py-3 text-[15px] leading-relaxed text-white">
+                      <p className="whitespace-pre-wrap">{msg.text}</p>
+                    </div>
+                  </div>
+                );
+              }
+
+              // Split partner replies into bite-sized expression bubbles
+              const segments = msg.streaming ? [msg.text] : splitIntoExpressions(msg.text);
+
               return (
-                <div
-                  key={msg.id}
-                  className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}
-                >
+                <div key={msg.id} className="flex flex-col items-start">
                   <div className="mb-1 flex items-center gap-2 px-1 text-xs text-ink-subtle">
-                    <span>{isUser ? "You" : hostName}</span>
+                    <span>{hostName}</span>
                     {msg.streaming && (
                       <>
                         <span aria-hidden="true">·</span>
@@ -300,44 +330,104 @@ export function CafeStage({
                       </>
                     )}
                   </div>
-                  <div
-                    className={`max-w-[85%] rounded-2xl px-4 py-3 text-[15px] leading-relaxed ${
-                      isUser
-                        ? "rounded-br-sm bg-verde text-white"
-                        : "rounded-bl-sm border border-line bg-canvas text-ink"
-                    }`}
-                  >
-                    <p className="whitespace-pre-wrap">{msg.text}</p>
+
+                  <div className="flex w-full flex-col items-start gap-2.5">
+                    {segments.map((segment, idx) => {
+                      const segKey = `${msg.id}-seg-${idx}`;
+                      const playKey = `${segKey}-play`;
+                      const slowKey = `${segKey}-slow`;
+                      const isPlayLoading = speechLoadingKey === playKey;
+                      const isPlayActive = speechPlayingKey === playKey;
+                      const isSlowLoading = speechLoadingKey === slowKey;
+                      const isSlowActive = speechPlayingKey === slowKey;
+                      const isSaved = savedIds.has(segKey);
+
+                      return (
+                        <div key={segKey} className="flex max-w-[85%] flex-col items-start">
+                          <div className="rounded-2xl rounded-bl-sm border border-line bg-canvas px-4 py-2.5 text-[15px] leading-relaxed text-ink">
+                            <p className="whitespace-pre-wrap">{segment}</p>
+                          </div>
+
+                          {!msg.streaming && (
+                            <div className="mt-1 flex items-center gap-3.5 px-1">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onPlaySpeech({ key: playKey, text: segment, slow: false })
+                                }
+                                className={`inline-flex items-center gap-1 text-xs font-medium transition-colors cursor-pointer ${
+                                  isPlayActive
+                                    ? "text-verde"
+                                    : "text-ink-muted hover:text-verde"
+                                }`}
+                              >
+                                {isPlayLoading ? (
+                                  <>
+                                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                    Loading...
+                                  </>
+                                ) : isPlayActive ? (
+                                  <>
+                                    <Square className="h-3 w-3 fill-current" />
+                                    Stop
+                                  </>
+                                ) : (
+                                  <>
+                                    <Volume2 className="h-3.5 w-3.5" />
+                                    Listen
+                                  </>
+                                )}
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onPlaySpeech({ key: slowKey, text: segment, slow: true })
+                                }
+                                className={`inline-flex items-center gap-1 text-xs font-medium transition-colors cursor-pointer ${
+                                  isSlowActive
+                                    ? "text-amber-ink"
+                                    : "text-ink-muted hover:text-verde"
+                                }`}
+                              >
+                                {isSlowLoading ? (
+                                  <>
+                                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                    Loading...
+                                  </>
+                                ) : isSlowActive ? (
+                                  <>
+                                    <Square className="h-3 w-3 fill-current" />
+                                    Stop
+                                  </>
+                                ) : (
+                                  "Slow"
+                                )}
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => handleSaveExpression(segKey, segment)}
+                                className="inline-flex items-center gap-1 text-xs font-medium text-ink-muted hover:text-verde transition-colors cursor-pointer"
+                              >
+                                {isSaved ? (
+                                  <>
+                                    <Check className="h-3.5 w-3.5 text-verde" />
+                                    Saved
+                                  </>
+                                ) : (
+                                  <>
+                                    <Bookmark className="h-3.5 w-3.5" />
+                                    Save
+                                  </>
+                                )}
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
-                  {!isUser && !msg.streaming && (
-                    <div className="mt-1.5 flex items-center gap-3 px-1">
-                      <button
-                        type="button"
-                        onClick={() => onAskSlowly(msg.text.slice(0, 90))}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-ink-muted hover:text-verde transition-colors cursor-pointer"
-                      >
-                        <Volume2 className="h-3.5 w-3.5" />
-                        Say slowly
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleSaveReply(msg)}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-ink-muted hover:text-verde transition-colors cursor-pointer"
-                      >
-                        {copiedId === msg.id ? (
-                          <>
-                            <Check className="h-3.5 w-3.5 text-verde" />
-                            Saved
-                          </>
-                        ) : (
-                          <>
-                            <Bookmark className="h-3.5 w-3.5" />
-                            Save
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  )}
                 </div>
               );
             })}
@@ -355,7 +445,7 @@ export function CafeStage({
       </div>
 
       {/* Live Waveform Strip + Controls + Composer */}
-      <div className="border-t border-line bg-canvas/55 px-4 py-3.5 sm:px-6 rounded-b-2xl">
+      <div className="rounded-b-2xl border-t border-line bg-canvas/55 px-4 py-3.5 sm:px-6">
         {/* Live Voice Status Row */}
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -369,7 +459,11 @@ export function CafeStage({
                     : "border-line-strong bg-surface text-ink hover:bg-surface-muted"
                 }`}
               >
-                {isMuted ? <MicOff className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5 text-verde" />}
+                {isMuted ? (
+                  <MicOff className="h-3.5 w-3.5" />
+                ) : (
+                  <Mic className="h-3.5 w-3.5 text-verde" />
+                )}
                 {isMuted ? "Unmute mic" : "Mute mic"}
               </button>
             ) : (

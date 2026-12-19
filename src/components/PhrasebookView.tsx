@@ -1,9 +1,13 @@
 import { useMemo, useState } from "react";
-import { Plus, Search, Trash2, Volume2 } from "lucide-react";
+import { Loader2, Plus, Search, Square, Trash2, Volume2 } from "lucide-react";
 import type { SavedPhrase, SavedPhraseKind } from "../types/cafe";
+import type { SpeechRequest } from "../hooks/useSpeechPlayback";
 
 interface PhrasebookViewProps {
   phrases: SavedPhrase[];
+  speechLoadingKey: string | null;
+  speechPlayingKey: string | null;
+  onPlaySpeech: (req: SpeechRequest) => void;
   onAddPhrase: (payload: {
     kind: SavedPhraseKind;
     pt: string;
@@ -26,6 +30,9 @@ const FILTERS: Array<{ id: FilterKind; label: string }> = [
 
 export function PhrasebookView({
   phrases,
+  speechLoadingKey,
+  speechPlayingKey,
+  onPlaySpeech,
   onAddPhrase,
   onDeletePhrase,
   onPracticePhrase,
@@ -236,12 +243,42 @@ export function PhrasebookView({
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
+                {(() => {
+                  const playKey = `pb-${item.id}`;
+                  const isLoading = speechLoadingKey === playKey;
+                  const isPlaying = speechPlayingKey === playKey;
+                  return (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onPlaySpeech({ key: playKey, text: item.pt, slow: true })
+                      }
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:border-verde hover:text-verde transition-colors whitespace-nowrap cursor-pointer"
+                    >
+                      {isLoading ? (
+                        <>
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          Loading...
+                        </>
+                      ) : isPlaying ? (
+                        <>
+                          <Square className="h-3 w-3 fill-current" />
+                          Stop
+                        </>
+                      ) : (
+                        <>
+                          <Volume2 className="h-3.5 w-3.5" />
+                          Listen
+                        </>
+                      )}
+                    </button>
+                  );
+                })()}
                 <button
                   type="button"
                   onClick={() => onPracticePhrase(item)}
                   className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-line-strong bg-canvas px-3.5 py-1.5 text-xs font-medium text-ink hover:border-verde hover:text-verde transition-colors whitespace-nowrap cursor-pointer"
                 >
-                  <Volume2 className="h-3.5 w-3.5" />
                   Practice in Cafe
                 </button>
                 <button
