@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: #f6f7f5;
+  --color-surface: #ffffff;
+  --color-surface-muted: #eef1ed;
+  --color-line: #dde2dc;
+  --color-line-strong: #c8d0c7;
+  --color-ink: #191e1b;
+  --color-ink-muted: #525d56;
+  --color-ink-subtle: #6e7a72;
+  --color-verde: #165a42;
+  --color-verde-hover: #114633;
+  --color-verde-soft: #e6f0ec;
+  --color-amber-ink: #9c5f0b;
+  --color-amber-soft: #fbf3e4;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button, a, input, textarea, select {
+    &:focus-visible {
+      outline: 2px solid var(--color-verde);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.cafe-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd3ca transparent;
+}
+
+.cafe-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.cafe-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.cafe-scroll::-webkit-scrollbar-thumb {
+  background-color: #cbd3ca;
+  border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

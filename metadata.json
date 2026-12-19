@@ -1,0 +1,6 @@
+{
+  "name": "Bate-Papo Café",
+  "description": "A conversational Brazilian Portuguese language-cafe trainer powered by real-time voice dialogue and gentle pronunciation coaching to help you move from A2+ to confident B1 fluency.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
