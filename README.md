@@ -34,58 +34,88 @@ An AI-powered Brazilian Portuguese conversation café for learners moving from A
 
 ## Getting started
 
-1. Install dependencies:
+Download the project and install packages
 
-   ```bash
-   npm install
-   ```
+Open a terminal inside the project folder and run:
 
-   Or with Bun:
+```bash
+npm install
+```
 
-   ```bash
-   bun install
-   ```
+### Add your Gemini API key
+This app reads your API key from a private local `.env` file on your machine. **Never paste your real key into source files or commit `.env` to GitHub** (`.gitignore` already excludes `.env*`).
 
-2. Create a local environment file:
+Create `.env` by copying `.env.example`:
 
-   ```bash
-   cp .env.example .env
-   ```
+- **macOS / Linux:**
+  ```bash
+  cp .env.example .env
+  ```
+- **Windows (PowerShell):**
+  ```powershell
+  Copy-Item .env.example .env
+  ```
 
-3. Set `GEMINI_API_KEY` in `.env`.
+Open the new `.env` file and replace `"MY_GEMINI_API_KEY"` with your actual key:
 
-4. Start the development server:
+```env
+GEMINI_API_KEY="paste-your-real-gemini-api-key-here"
+```
 
-   ```bash
-   npm run dev
-   ```
+### Start the app
+Run:
 
-   Or:
+```bash
+npm run dev
+```
 
-   ```bash
-   bun run dev
-   ```
+Then open **`http://localhost:3000`** in your browser (allow microphone access when prompted for live voice chat).
 
-5. Open [http://localhost:3000](http://localhost:3000).
+---
 
-## Available scripts
+## Running a Production Build
 
-| Script | Description |
-| --- | --- |
-| `npm run dev` | Start the Express server with Vite middleware and WebSocket support |
-| `npm run build` | Build the frontend for production |
-| `npm run start` | Run the server in production mode after building |
-| `npm run preview` | Preview the Vite build |
-| `npm run lint` | Type-check the project without emitting files |
-| `npm run clean` | Remove generated build output |
+To build the frontend and run the server in production mode:
 
-## Environment variables
+```bash
+npm run build
+NODE_ENV=production npx tsx server.ts
+```
 
-| Variable | Required | Description |
-| --- | --- | --- |
-| `GEMINI_API_KEY` | Yes | API key used for live conversation, text turns, pronunciation coaching, and TTS |
-| `APP_URL` | Optional | URL where the app is hosted; useful for deployed environments and callbacks |
-| `PORT` | Optional | Server port; defaults to `3000` |
+> If you are using Node.js 22.6+ / 23+ with native TypeScript execution, `NODE_ENV=production npm start` also runs `server.ts` directly.
+
+---
+
+## Features
+
+- **Live Voice Conversation:** Press **Start Voice** to chat naturally in Brazilian Portuguese with English scaffolding as needed.
+- **Gentle Pronunciation Notes:** After each turn, get one warm highlight, plain-English syllable guides, and natural B1 phrasing upgrades.
+- **Listen & Slow Audio:** Replay individual partner phrases or pronunciation tips at natural or slower pace directly in the browser (cached per session so replays don’t make extra API calls).
+- **Custom Topics & Level Tuning:** Warm up with *Vida, hobbies e rotina*, switch to travel/work/food/culture, or create custom topics—and adjust CEFR level (`A2+`, `A2–B1`, `B1`) and English hint balance live.
+- **Phrasebook & Progress:** Save individual expressions and track completed speaking sessions locally in your browser.
+
+---
+
+## API Key & Usage Notes
+
+- **Where the key lives:** All Gemini API calls run on the backend (`server.ts`). The browser never receives your API key.
+- **Self-hosting vs. sharing a live link:**
+  - When someone runs this repo on their **own machine**, they use their own `GEMINI_API_KEY` inside their local `.env`.
+  - When deployed to a **single public URL** (including AI Studio via **Settings > Secrets**), every visitor shares the server’s configured `GEMINI_API_KEY`.
+- **Quota awareness:** Live voice chat, automatic per-turn audio pronunciation notes, and newly generated **Listen / Slow** clips all count toward your Gemini API limits. If you hit a `429` rate-limit message on a free-tier key, pause briefly before sending the next turn or use a billed key for longer sessions.
+
+---
+
+## Troubleshooting
+
+- **“GEMINI_API_KEY is not configured”**  
+  Double-check that your file is named `.env` (not `.env.txt` or `.env.example`), lives in the project root next to `package.json`, contains `GEMINI_API_KEY="..."`, and restart `npm run dev`.
+- **Microphone not working**  
+  Make sure your browser allowed microphone access for `http://localhost:3000`. You can also type replies in the message box below the chat.
+- **Port 3000 already in use**  
+  Stop any other app running on port 3000, or start with `PORT=3001 npm run dev` and open `http://localhost:3001`.
+- **Rate limit (`429`) error**  
+  Free-tier Gemini API keys have tighter per-minute and daily audio limits. Wait a minute and try again—replaying phrases you already listened to uses the in-browser cache and won’t trigger another API call.
 
 ## Project structure
 
