@@ -116,18 +116,21 @@ Conversation guidelines:
 - Keep your voice calm, slightly unhurried, friendly, and human—like chatting over coffee.`;
 }
 
+const MISSING_KEY_MESSAGE =
+  "GEMINI_API_KEY is not configured. Add it to your local .env file (copied from .env.example) or in Settings > Secrets, then restart the server.";
+
 function getApiErrorMessage(err: unknown): string {
   if (!err) return "Unexpected server error.";
   const e = err as { status?: number; message?: string };
   const msg = e.message || String(err);
   if (msg.includes("API_KEY_INVALID") || msg.includes("PERMISSION_DENIED") || e.status === 403) {
-    return "Please check that GEMINI_API_KEY is configured properly in Settings > Secrets.";
+    return "Please check that GEMINI_API_KEY is valid in your local .env file or in Settings > Secrets.";
   }
   if (msg.includes("RESOURCE_EXHAUSTED") || e.status === 429) {
     return "Gemini API rate limit reached. Please wait a moment and try again.";
   }
   if (!process.env.GEMINI_API_KEY) {
-    return "GEMINI_API_KEY is not set on the server. Add it in Settings > Secrets to start speaking.";
+    return MISSING_KEY_MESSAGE;
   }
   return msg;
 }
@@ -144,7 +147,7 @@ app.get("/api/health", (_req, res) => {
 app.post("/api/pronunciation-note", async (req, res) => {
   try {
     if (!process.env.GEMINI_API_KEY) {
-      res.status(500).json({ error: "GEMINI_API_KEY is not configured in Settings > Secrets." });
+      res.status(500).json({ error: MISSING_KEY_MESSAGE });
       return;
     }
 
@@ -307,7 +310,7 @@ When appropriate, show one gentle B1-level phrasing upgrade (what a Brazilian fr
 app.post("/api/chat-turn", async (req, res) => {
   try {
     if (!process.env.GEMINI_API_KEY) {
-      res.status(500).json({ error: "GEMINI_API_KEY is not configured in Settings > Secrets." });
+      res.status(500).json({ error: MISSING_KEY_MESSAGE });
       return;
     }
 
@@ -357,7 +360,7 @@ app.post("/api/chat-turn", async (req, res) => {
 app.post("/api/tts", async (req, res) => {
   try {
     if (!process.env.GEMINI_API_KEY) {
-      res.status(500).json({ error: "GEMINI_API_KEY is not configured in Settings > Secrets." });
+      res.status(500).json({ error: MISSING_KEY_MESSAGE });
       return;
     }
 
@@ -446,7 +449,7 @@ wss.on("connection", (clientWs: WebSocket) => {
     if (!process.env.GEMINI_API_KEY) {
       safeSend({
         type: "error",
-        message: "GEMINI_API_KEY is not configured in Settings > Secrets.",
+        message: MISSING_KEY_MESSAGE,
       });
       return;
     }
