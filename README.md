@@ -1,5 +1,5 @@
 [README.md](https://github.com/user-attachments/files/36615498/README.md)
-# Bate-Papo Café
+# Bate-Papo Café 🇧🇷
 
 An AI-powered Brazilian Portuguese conversation café for learners moving from A2+ toward confident B1 fluency. Practice speaking with a friendly, real-time conversation partner, get gentle pronunciation feedback, and save useful phrases for later.
 
