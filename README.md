@@ -3,7 +3,7 @@
 
 An AI-powered Brazilian Portuguese conversation café for learners moving from A2+ toward confident B1 fluency. Practice speaking with a friendly, real-time conversation partner, get gentle pronunciation feedback, and save useful phrases for later.
 
-![Bate-Papo Café interface](docs/bate-papo-cafe.png)
+![Bate-Papo Café interface](./bate-papo-cafe.png)
 
 ## Features
 
