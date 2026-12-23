@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Header } from "./components/Header";
-import { CafeStage } from "./components/CafeStage";
-import { CoachingDeck } from "./components/CoachingDeck";
-import { TopicsView } from "./components/TopicsView";
-import { PhrasebookView } from "./components/PhrasebookView";
-import { ProgressView } from "./components/ProgressView";
+import { Header } from "./components/layout/Header";
+import { CafeStage } from "./components/cafe/CafeStage";
+import { CoachingDeck } from "./components/cafe/CoachingDeck";
+import { TopicsView } from "./components/topics/TopicsView";
+import { PhrasebookView } from "./components/phrasebook/PhrasebookView";
+import { ProgressView } from "./components/progress/ProgressView";
 import { useLiveCafe } from "./hooks/useLiveCafe";
 import { useSpeechPlayback } from "./hooks/useSpeechPlayback";
 import { PRESET_TOPICS, VOICE_OPTIONS } from "./data/presets";

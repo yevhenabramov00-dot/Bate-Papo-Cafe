@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { ArrowRight } from "lucide-react";
-import type { PracticeSessionRecord, SavedPhrase } from "../types/cafe";
-import { LEVEL_OPTIONS } from "../data/presets";
+import type { PracticeSessionRecord, SavedPhrase } from "../../types/cafe";
+import { LEVEL_OPTIONS } from "../../data/presets";
 
 interface ProgressViewProps {
   sessions: PracticeSessionRecord[];

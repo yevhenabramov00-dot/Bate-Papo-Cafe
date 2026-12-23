@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Loader2, Plus, Search, Square, Trash2, Volume2 } from "lucide-react";
-import type { SavedPhrase, SavedPhraseKind } from "../types/cafe";
-import type { SpeechRequest } from "../hooks/useSpeechPlayback";
+import type { SavedPhrase, SavedPhraseKind } from "../../types/cafe";
+import type { SpeechRequest } from "../../hooks/useSpeechPlayback";
 
 interface PhrasebookViewProps {
   phrases: SavedPhrase[];

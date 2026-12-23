@@ -18,10 +18,10 @@ import type {
   EnglishMix,
   LiveConnectionState,
   SavedPhraseKind,
-} from "../types/cafe";
-import { CAFE_HOST_AVATAR, ENGLISH_MIX_OPTIONS, LEVEL_OPTIONS } from "../data/presets";
-import { splitIntoExpressions } from "../utils/sentences";
-import type { SpeechRequest } from "../hooks/useSpeechPlayback";
+} from "../../types/cafe";
+import { CAFE_HOST_AVATAR, ENGLISH_MIX_OPTIONS, LEVEL_OPTIONS } from "../../data/presets";
+import { splitIntoExpressions } from "../../utils/sentences";
+import type { SpeechRequest } from "../../hooks/useSpeechPlayback";
 
 interface CafeStageProps {
   topic: CafeTopic;

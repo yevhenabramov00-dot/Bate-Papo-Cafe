@@ -3,7 +3,7 @@
 
 An AI-powered Brazilian Portuguese conversation café for learners moving from A2+ toward confident B1 fluency. Practice speaking with a friendly, real-time conversation partner, get gentle pronunciation feedback, and save useful phrases for later.
 
-![Bate-Papo Café interface](./bate-papo-cafe.png)
+![Bate-Papo Café interface](./docs/images/bate-papo-cafe.png)
 
 ## Features
 
@@ -79,10 +79,10 @@ To build the frontend and run the server in production mode:
 
 ```bash
 npm run build
-NODE_ENV=production npx tsx server.ts
+NODE_ENV=production npx tsx server/index.ts
 ```
 
-> If you are using Node.js 22.6+ / 23+ with native TypeScript execution, `NODE_ENV=production npm start` also runs `server.ts` directly.
+> If you are using Node.js 22.6+ / 23+ with native TypeScript execution, `NODE_ENV=production npm start` also runs `server/index.ts` directly.
 
 ---
 
@@ -98,7 +98,7 @@ NODE_ENV=production npx tsx server.ts
 
 ## API Key & Usage Notes
 
-- **Where the key lives:** All Gemini API calls run on the backend (`server.ts`). The browser never receives your API key.
+- **Where the key lives:** All Gemini API calls run on the backend (`server/index.ts`). The browser never receives your API key.
 - **Self-hosting vs. sharing a live link:**
   - When someone runs this repo on their **own machine**, they use their own `GEMINI_API_KEY` inside their local `.env`.
   - When deployed to a **single public URL** (including AI Studio via **Settings > Secrets**), every visitor shares the server’s configured `GEMINI_API_KEY`.
@@ -120,15 +120,26 @@ NODE_ENV=production npx tsx server.ts
 ## Project structure
 
 ```text
+docs/
+├── IDEAS_FOR_DEVELOPMENT.md  # Suggested improvements and next steps
+└── images/                   # Documentation screenshots
+server/
+└── index.ts                  # Express API and Gemini Live WebSocket bridge
 src/
-├── App.tsx              # Main application and tab navigation
-├── components/          # Café, coaching, topics, phrasebook, and progress UI
-├── data/                # Preset topics and voice options
-├── hooks/               # Live conversation and speech playback hooks
-├── types/               # Shared TypeScript types
-├── utils/               # Browser persistence helpers
-└── index.css            # Global styles and Tailwind entry point
-server.ts                # Express API and Gemini Live WebSocket bridge
+├── App.tsx                   # Main application and tab navigation
+├── main.tsx                  # React entry point
+├── assets/                   # Topic cards and host avatar images
+├── components/
+│   ├── cafe/                 # Conversation stage and live coaching deck
+│   ├── layout/               # Top header and navigation bar
+│   ├── phrasebook/           # Saved phrases manager
+│   ├── progress/             # Session history and practice stats
+│   └── topics/               # Topic picker and custom topic form
+├── data/                     # Preset topics and voice options
+├── hooks/                    # Live conversation and speech playback hooks
+├── styles/                   # Global styles and Tailwind entry point
+├── types/                    # Shared TypeScript types
+└── utils/                    # Audio, sentence splitting, and storage helpers
 ```
 
 ## Notes

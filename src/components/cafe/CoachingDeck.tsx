@@ -6,9 +6,9 @@ import type {
   SavedPhraseKind,
   TurnCoachingNote,
   VoiceOptionId,
-} from "../types/cafe";
-import { ENGLISH_MIX_OPTIONS, LEVEL_OPTIONS, VOICE_OPTIONS } from "../data/presets";
-import type { SpeechRequest } from "../hooks/useSpeechPlayback";
+} from "../../types/cafe";
+import { ENGLISH_MIX_OPTIONS, LEVEL_OPTIONS, VOICE_OPTIONS } from "../../data/presets";
+import type { SpeechRequest } from "../../hooks/useSpeechPlayback";
 
 interface CoachingDeckProps {
   level: CafeLevel;

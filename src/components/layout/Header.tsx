@@ -1,5 +1,5 @@
 import { Mic, MicOff, Square } from "lucide-react";
-import type { AppTab, LiveConnectionState } from "../types/cafe";
+import type { AppTab, LiveConnectionState } from "../../types/cafe";
 
 interface HeaderProps {
   activeTab: AppTab;

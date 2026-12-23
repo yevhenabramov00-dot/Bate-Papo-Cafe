@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ArrowRight, Plus, Trash2 } from "lucide-react";
-import type { CafeTopic } from "../types/cafe";
+import type { CafeTopic } from "../../types/cafe";
 
 interface TopicsViewProps {
   topics: CafeTopic[];
